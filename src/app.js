@@ -16,6 +16,7 @@ const uploadRoutes = require('./routes/uploadRoutes');
 const cartRoutes = require('./routes/cartRoutes');
 const billingRoutes = require('./routes/billingRoutes');
 const customerRoutes = require('./routes/customerRoutes');
+const enquiryRoutes = require('./routes/enquiryRoutes');
 
 
 // Security and CORS middlewares
@@ -46,6 +47,7 @@ app.use('/api/upload', uploadRoutes);
 
 app.use('/api/cart', cartRoutes);
 app.use('/api/customers', customerRoutes);
+app.use('/api/enquiry', enquiryRoutes);
 
 
 
