@@ -8,6 +8,8 @@ const generateToken = (id) => {
   });
 };
 
+const escapeRegex = (text) => text.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&');
+
 // @desc    Register a new customer
 // @route   POST /api/customer/auth/signup
 // @access  Public
@@ -19,11 +21,14 @@ exports.signup = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Please provide name, phone and password' });
     }
 
+    const trimmedPhone = phone.trim();
+    const customerEmail = (email && email.trim()) ? email.trim().toLowerCase() : `${trimmedPhone}@customer.vgh.com`;
+
     // Check if user already exists by email or phone
     const existingUser = await User.findOne({ 
       $or: [
-        { email: email || 'nevermatch@placeholder.com' }, 
-        { phone }
+        { email: new RegExp(`^${escapeRegex(customerEmail)}$`, 'i') }, 
+        { phone: trimmedPhone }
       ] 
     });
 
@@ -36,9 +41,9 @@ exports.signup = async (req, res, next) => {
     const hashedPassword = await bcrypt.hash(password, salt);
 
     const user = await User.create({
-      name,
-      email,
-      phone,
+      name: name.trim(),
+      email: customerEmail,
+      phone: trimmedPhone,
       password: hashedPassword,
       role: 'customer'
     });
@@ -64,21 +69,30 @@ exports.signup = async (req, res, next) => {
 // @access  Public
 exports.login = async (req, res, next) => {
   try {
-    const { identifier, password } = req.body; // identifier can be email or phone
+    const { identifier, email, phone, password } = req.body;
+    const loginId = (identifier || email || phone || '').trim();
 
-    if (!identifier || !password) {
+    if (!loginId || !password) {
       return res.status(400).json({ success: false, message: 'Please provide email/phone and password' });
     }
 
-    // Find user by email OR phone
-    const user = await User.findOne({
-      $or: [
-        { email: identifier },
-        { phone: identifier }
-      ]
-    });
+    const safeRegex = new RegExp(`^${escapeRegex(loginId)}$`, 'i');
+    const emailPrefixRegex = new RegExp(`^${escapeRegex(loginId)}@`, 'i');
 
-    if (!user) {
+    const searchConditions = [
+      { email: safeRegex },
+      { phone: loginId },
+      { name: safeRegex }
+    ];
+
+    if (!loginId.includes('@')) {
+      searchConditions.push({ email: emailPrefixRegex });
+    }
+
+    // Find user by email, prefix before @, phone, or name
+    const user = await User.findOne({ $or: searchConditions });
+
+    if (!user || !user.password) {
       return res.status(401).json({ success: false, message: 'Invalid credentials' });
     }
 

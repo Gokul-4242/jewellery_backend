@@ -1,20 +1,31 @@
-require('dotenv').config();
-const mongoose = require('mongoose');
 const User = require('../models/User');
 const bcrypt = require('bcryptjs');
 
 const seedAdmin = async () => {
   try {
-    await mongoose.connect(process.env.MONGO_URI);
-    
-    const adminExists = await User.findOne({ email: 'admin@vgh.com' });
-    if (adminExists) {
-      console.log('Admin user already exists');
-      process.exit();
-    }
-
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash('admin123', salt);
+
+    let admin = await User.findOne({
+      $or: [
+        { email: 'admin@vgh.com' },
+        { role: 'admin' }
+      ]
+    });
+
+    if (admin) {
+      // Ensure admin password is valid and known (admin123)
+      const isMatch = admin.password ? await bcrypt.compare('admin123', admin.password) : false;
+      if (!isMatch) {
+        admin.password = hashedPassword;
+        admin.role = 'admin';
+        await admin.save();
+        console.log(`Admin user password updated to 'admin123' for ${admin.email}`);
+      } else {
+        console.log(`Admin user verified: ${admin.email}`);
+      }
+      return;
+    }
 
     await User.create({
       name: 'Super Admin',
@@ -24,12 +35,22 @@ const seedAdmin = async () => {
       role: 'admin'
     });
 
-    console.log('Admin user created successfully. Email: admin@vgh.com | Pass: admin123');
-    process.exit();
+    console.log('Default admin user created successfully. Login: admin@vgh.com (or username "admin") | Pass: admin123');
   } catch (error) {
-    console.error('Error seeding admin', error);
-    process.exit(1);
+    console.error('Error seeding admin user:', error.message);
   }
 };
 
-seedAdmin();
+module.exports = seedAdmin;
+
+if (require.main === module) {
+  require('dotenv').config();
+  const mongoose = require('mongoose');
+  mongoose.connect(process.env.MONGO_URI).then(async () => {
+    await seedAdmin();
+    process.exit(0);
+  }).catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

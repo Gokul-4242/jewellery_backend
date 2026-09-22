@@ -1,15 +1,24 @@
 const express = require('express');
 const router = express.Router();
-const { createOrder } = require('../controllers/orderController');
-
+const {
+  checkout,
+  getMyOrders,
+  getOrderById,
+  cancelOrder
+} = require('../controllers/orderController');
 const { createCustomOrder } = require('../controllers/orderManagementController');
-const { protect } = require('../middlewares/authMiddleware');
+const { protect, optionalAuth } = require('../middlewares/authMiddleware');
 
-router.route('/')
-  .post(createOrder);
+// Public / Guest & Customer Order placement
+router.post('/checkout', optionalAuth, checkout);
+router.post('/', optionalAuth, checkout);
 
-router.route('/custom')
-  .post(protect, createCustomOrder);
+// Customer order management
+router.get('/my-orders', protect, getMyOrders);
+router.get('/:id', optionalAuth, getOrderById);
+router.put('/:id/cancel', protect, cancelOrder);
+
+// Bespoke job orders (Admin / Staff)
+router.post('/custom', protect, createCustomOrder);
 
 module.exports = router;
-

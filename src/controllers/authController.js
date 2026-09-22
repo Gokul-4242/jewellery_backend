@@ -8,20 +8,40 @@ const generateToken = (id) => {
   });
 };
 
+const escapeRegex = (text) => text.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&');
+
 // @desc    Auth user & get token
 // @route   POST /api/auth/login
 // @access  Public
 exports.login = async (req, res, next) => {
   try {
-    const { email, password } = req.body;
+    const { email, username, identifier, id, password } = req.body;
+    const loginId = (email || username || identifier || id || '').trim();
 
-    if (!email || !password) {
-      return res.status(400).json({ success: false, message: 'Please provide an email and password' });
+    if (!loginId || !password) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide email or username and password'
+      });
     }
 
-    const user = await User.findOne({ email });
+    const safeRegex = new RegExp(`^${escapeRegex(loginId)}$`, 'i');
+    const emailPrefixRegex = new RegExp(`^${escapeRegex(loginId)}@`, 'i');
 
-    if (!user) {
+    const searchConditions = [
+      { email: safeRegex },
+      { name: safeRegex },
+      { phone: loginId }
+    ];
+
+    if (!loginId.includes('@')) {
+      searchConditions.push({ email: emailPrefixRegex });
+    }
+
+    // Find user by email, prefix before @, name, or phone
+    const user = await User.findOne({ $or: searchConditions });
+
+    if (!user || !user.password) {
       return res.status(401).json({ success: false, message: 'Invalid credentials' });
     }
 
@@ -34,28 +54,52 @@ exports.login = async (req, res, next) => {
     res.status(200).json({
       success: true,
       token: generateToken(user._id),
-      user: { id: user._id, name: user.name, role: user.role }
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone || '',
+        role: user.role
+      }
     });
   } catch (error) {
     next(error);
   }
 };
 
-// @desc    Register user
-// @route   POST /api/auth/register
+// @desc    Register user (admin / staff)
+// @route   POST /api/auth/register, POST /api/auth/signup
 // @access  Public
 exports.register = async (req, res, next) => {
   try {
-    const { name, email, password, phone } = req.body;
+    const { name, fullName, email, password, phone, role } = req.body;
 
-    if (!name || !email || !password || !phone) {
-      return res.status(400).json({ success: false, message: 'Please provide all required fields' });
+    const userName = (name || fullName || '').trim();
+    const userEmail = (email || '').trim().toLowerCase();
+    const userPhone = (phone || '').trim();
+    const requestedRole = (role || '').trim().toLowerCase();
+    const userRole = ['admin', 'staff', 'customer'].includes(requestedRole) ? requestedRole : 'admin';
+
+    if (!userName || !userEmail || !password) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide name, email, and password'
+      });
     }
 
-    const userExists = await User.findOne({ email });
+    // Check if user already exists
+    const existingUser = await User.findOne({
+      $or: [
+        { email: new RegExp(`^${escapeRegex(userEmail)}$`, 'i') },
+        ...(userPhone ? [{ phone: userPhone }] : [])
+      ]
+    });
 
-    if (userExists) {
-      return res.status(400).json({ success: false, message: 'User already exists' });
+    if (existingUser) {
+      return res.status(400).json({
+        success: false,
+        message: 'User with this email or phone already exists'
+      });
     }
 
     // Hash password
@@ -63,16 +107,48 @@ exports.register = async (req, res, next) => {
     const hashedPassword = await bcrypt.hash(password, salt);
 
     const user = await User.create({
-      name,
-      email,
-      phone,
-      password: hashedPassword
+      name: userName,
+      email: userEmail,
+      phone: userPhone,
+      password: hashedPassword,
+      role: userRole
     });
 
     res.status(201).json({
       success: true,
       token: generateToken(user._id),
-      user: { id: user._id, name: user.name, role: user.role }
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone || '',
+        role: user.role
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Get current user profile
+// @route   GET /api/auth/me
+// @access  Private
+exports.getMe = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.user.id).select('-password');
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    res.status(200).json({
+      success: true,
+      data: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone || '',
+        role: user.role
+      }
     });
   } catch (error) {
     next(error);
@@ -115,4 +191,3 @@ exports.updatePassword = async (req, res, next) => {
     next(error);
   }
 };
-
