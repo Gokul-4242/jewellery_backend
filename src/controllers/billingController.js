@@ -4,6 +4,7 @@ const Inventory = require('../models/Inventory');
 const Rate = require('../models/Rate');
 const AuditLog = require('../models/AuditLog');
 const crypto = require('crypto');
+const logger = require('../utils/logger');
 
 const calculatePrice = (product, reqItem, rateDoc) => {
   let rate;
@@ -84,6 +85,7 @@ exports.createInvoice = async (req, res, next) => {
 
     res.status(201).json({ success: true, data: transaction });
   } catch (error) {
+    logger.error('BillingController.createInvoice', 'Invoice creation failed', error);
     next(error);
   }
 };

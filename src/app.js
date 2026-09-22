@@ -59,8 +59,9 @@ setupSwagger(app);
 
 
 // Global Error Handler
+const logger = require('./utils/logger');
 app.use((err, req, res, next) => {
-  console.error(err.stack);
+  logger.error('GlobalErrorHandler', `${req.method} ${req.originalUrl} failed`, err);
   res.status(err.statusCode || 500).json({
     success: false,
     message: err.message || 'Server Error',

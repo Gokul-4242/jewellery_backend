@@ -1,5 +1,6 @@
 const stripe = process.env.STRIPE_SECRET_KEY ? require('stripe')(process.env.STRIPE_SECRET_KEY) : null;
 const Order = require('../models/Order');
+const logger = require('../utils/logger');
 
 // @desc    Stripe Webhook handler
 // @route   POST /api/webhooks/stripe
@@ -13,7 +14,7 @@ exports.stripeWebhook = async (req, res) => {
     // Stripe constructEvent requires the raw unparsed body
     event = stripe.webhooks.constructEvent(req.body, sig, endpointSecret);
   } catch (err) {
-    console.error('Webhook Error:', err.message);
+    logger.error('Webhook.stripeWebhook', 'Stripe signature verification failed', err);
     return res.status(400).send(`Webhook Error: ${err.message}`);
   }
 
@@ -41,7 +42,7 @@ exports.stripeWebhook = async (req, res) => {
     }
     res.json({ received: true });
   } catch (error) {
-    console.error('Webhook DB error:', error);
+    logger.error('Webhook.stripeWebhook', 'Database update failed after webhook', error);
     res.status(500).json({ error: 'Database update failed' });
   }
 };

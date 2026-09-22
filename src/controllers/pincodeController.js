@@ -1,4 +1,5 @@
 const pincodeService = require('../services/pincodeService');
+const logger = require('../utils/logger');
 
 // @desc    Lookup city, district, state & delivery info from PIN code
 // @route   GET /api/pincode/:pincode
@@ -21,6 +22,7 @@ exports.lookupPincode = async (req, res, next) => {
       data: result
     });
   } catch (error) {
+    logger.error('PincodeController.lookupPincode', 'Pincode lookup failed', error);
     next(error);
   }
 };
@@ -62,6 +64,7 @@ exports.verifyCityAndPincode = async (req, res, next) => {
       data: result
     });
   } catch (error) {
+    logger.error('PincodeController.verifyCityAndPincode', 'Pincode verification failed', error);
     next(error);
   }
 };
@@ -75,6 +78,7 @@ exports.lookupCity = async (req, res, next) => {
     const result = await pincodeService.lookupCity(cityName);
     res.status(200).json(result);
   } catch (error) {
+    logger.error('PincodeController.lookupCity', 'City lookup failed', error);
     next(error);
   }
 };

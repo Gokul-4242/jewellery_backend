@@ -2,6 +2,7 @@ const Transaction = require('../models/Transaction');
 const Rate = require('../models/Rate');
 const AuditLog = require('../models/AuditLog');
 const crypto = require('crypto');
+const logger = require('../utils/logger');
 
 // @desc    Create a bespoke custom order (Job Order)
 // @route   POST /api/orders/custom
@@ -61,6 +62,7 @@ exports.createCustomOrder = async (req, res, next) => {
 
     res.status(201).json({ success: true, data: order });
   } catch (error) {
+    logger.error('OrderManagement.createCustomOrder', 'Custom order creation failed', error);
     next(error);
   }
 };

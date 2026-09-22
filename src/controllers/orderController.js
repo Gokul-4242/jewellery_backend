@@ -6,6 +6,7 @@ const Cart = require('../models/Cart');
 const AuditLog = require('../models/AuditLog');
 const { calculateProductPrice } = require('../utils/priceHelper');
 const pincodeService = require('../services/pincodeService');
+const logger = require('../utils/logger');
 
 const generateOrderNumber = () => {
   const timestamp = Date.now().toString().slice(-6);
@@ -230,6 +231,7 @@ exports.checkout = async (req, res, next) => {
       data: order
     });
   } catch (error) {
+    logger.error('OrderController.checkout', 'Checkout failed', error);
     next(error);
   }
 };
@@ -252,6 +254,7 @@ exports.getMyOrders = async (req, res, next) => {
       data: orders
     });
   } catch (error) {
+    logger.error('OrderController.getMyOrders', 'Failed to fetch orders', error);
     next(error);
   }
 };
@@ -279,6 +282,7 @@ exports.getOrderById = async (req, res, next) => {
       data: order
     });
   } catch (error) {
+    logger.error('OrderController.getOrderById', 'Failed to fetch order', error);
     next(error);
   }
 };
@@ -330,6 +334,7 @@ exports.cancelOrder = async (req, res, next) => {
       data: order
     });
   } catch (error) {
+    logger.error('OrderController.cancelOrder', 'Order cancellation failed', error);
     next(error);
   }
 };

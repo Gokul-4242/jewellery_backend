@@ -1,6 +1,7 @@
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
+const logger = require('../utils/logger');
 
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, {
@@ -60,6 +61,7 @@ exports.signup = async (req, res, next) => {
       }
     });
   } catch (error) {
+    logger.error('CustomerAuth.signup', 'Customer registration failed', error);
     next(error);
   }
 };
@@ -115,6 +117,7 @@ exports.login = async (req, res, next) => {
       }
     });
   } catch (error) {
+    logger.error('CustomerAuth.login', 'Customer login failed', error);
     next(error);
   }
 };

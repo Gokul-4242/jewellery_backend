@@ -1,5 +1,6 @@
 const nodemailer = require('nodemailer');
 const Enquiry = require('../models/Enquiry');
+const logger = require('../utils/logger');
 
 // ─── Transporter ────────────────────────────────────────────────────────────
 const createTransporter = () => {
@@ -138,7 +139,7 @@ exports.submitEnquiry = async (req, res, next) => {
       to: process.env.ADMIN_EMAIL || 'vghjewellers@gmail.com',
       subject: `[New Enquiry] ${inquiryType} – ${fullName}`,
       html: buildAdminEmailHtml(enquiry)
-    }).catch(err => console.error('Admin mail error:', err.message));
+    }).catch(err => logger.error('EnquiryController.sendAdminEmail', 'Admin notification email failed', err));
 
     // 2. Acknowledge customer
     transporter.sendMail({
@@ -146,7 +147,7 @@ exports.submitEnquiry = async (req, res, next) => {
       to: email,
       subject: 'We received your enquiry – VGH Jewellers',
       html: buildCustomerEmailHtml(enquiry)
-    }).catch(err => console.error('Customer ack mail error:', err.message));
+    }).catch(err => logger.error('EnquiryController.sendCustomerAckEmail', 'Customer acknowledgement email failed', err));
 
     res.status(201).json({
       success: true,
@@ -155,6 +156,7 @@ exports.submitEnquiry = async (req, res, next) => {
     });
 
   } catch (error) {
+    logger.error('EnquiryController.submitEnquiry', 'Failed to submit enquiry', error);
     next(error);
   }
 };
@@ -167,6 +169,7 @@ exports.getEnquiries = async (req, res, next) => {
     const enquiries = await Enquiry.find().sort({ createdAt: -1 });
     res.status(200).json({ success: true, count: enquiries.length, data: enquiries });
   } catch (error) {
+    logger.error('EnquiryController.getEnquiries', 'Failed to fetch enquiries', error);
     next(error);
   }
 };
@@ -230,6 +233,7 @@ exports.replyEnquiry = async (req, res, next) => {
 
     res.status(200).json({ success: true, message: 'Reply sent successfully.', data: enquiry });
   } catch (error) {
+    logger.error('EnquiryController.replyEnquiry', 'Failed to reply to enquiry', error);
     next(error);
   }
 };

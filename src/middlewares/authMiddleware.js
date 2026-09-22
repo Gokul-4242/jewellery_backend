@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const logger = require('../utils/logger');
 
 exports.protect = async (req, res, next) => {
   let token;
@@ -17,6 +18,7 @@ exports.protect = async (req, res, next) => {
     req.user = await User.findById(decoded.id);
     next();
   } catch (err) {
+    logger.warn('AuthMiddleware.protect', 'Token verification failed', { message: err.message });
     return res.status(401).json({ success: false, message: 'Not authorized to access this route' });
   }
 };
@@ -44,6 +46,7 @@ exports.optionalAuth = async (req, res, next) => {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     req.user = await User.findById(decoded.id);
   } catch (err) {
+    logger.debug('AuthMiddleware.optionalAuth', 'Optional token invalid, continuing as guest', { message: err.message });
     // Continue without req.user for guest
   }
   next();

@@ -1,4 +1,5 @@
 const User = require('../models/User');
+const logger = require('../utils/logger');
 
 // @desc    Get all customers
 // @route   GET /api/customers
@@ -8,6 +9,7 @@ exports.getCustomers = async (req, res, next) => {
     const customers = await User.find({ role: 'customer' }).sort({ name: 1 });
     res.status(200).json({ success: true, data: customers });
   } catch (error) {
+    logger.error('CustomerController.getCustomers', 'Failed to fetch customers', error);
     next(error);
   }
 };
@@ -34,6 +36,7 @@ exports.createCustomer = async (req, res, next) => {
 
     res.status(201).json({ success: true, data: customer });
   } catch (error) {
+    logger.error('CustomerController.createCustomer', 'Failed to create customer', error);
     next(error);
   }
 };

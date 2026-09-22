@@ -1,6 +1,7 @@
 const Product = require('../models/Product');
 const Inventory = require('../models/Inventory');
 const AuditLog = require('../models/AuditLog');
+const logger = require('../utils/logger');
 
 // @desc    Get all products
 // @route   GET /api/products
@@ -63,6 +64,7 @@ exports.getProducts = async (req, res, next) => {
       data: products
     });
   } catch (error) {
+    logger.error('ProductController.getProducts', 'Failed to fetch products', error);
     next(error);
   }
 };
@@ -78,6 +80,7 @@ exports.getProductById = async (req, res, next) => {
     }
     res.status(200).json({ success: true, data: product });
   } catch (error) {
+    logger.error('ProductController.getProductById', 'Failed to fetch product', error);
     next(error);
   }
 };
@@ -99,6 +102,7 @@ exports.createProduct = async (req, res, next) => {
   } catch (error) {
     // If inventory fails, product should be rolled back ideally, or soft deleted. 
     // We'll manage strict atomic queries inside transactions and orders instead.
+    logger.error('ProductController.createProduct', 'Product creation failed', error);
     next(error);
   }
 };
@@ -134,6 +138,7 @@ exports.updateStock = async (req, res, next) => {
 
     res.status(200).json({ success: true, data: inventory });
   } catch (error) {
+    logger.error('ProductController.updateStock', 'Stock update failed', error);
     next(error);
   }
 };
@@ -156,6 +161,7 @@ exports.updateProduct = async (req, res, next) => {
 
     res.status(200).json({ success: true, data: product });
   } catch (error) {
+    logger.error('ProductController.updateProduct', 'Product update failed', error);
     next(error);
   }
 };
@@ -178,6 +184,7 @@ exports.deleteProduct = async (req, res, next) => {
 
     res.status(200).json({ success: true, data: {} });
   } catch (error) {
+    logger.error('ProductController.deleteProduct', 'Product deletion failed', error);
     next(error);
   }
 };

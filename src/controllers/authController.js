@@ -1,6 +1,7 @@
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
+const logger = require('../utils/logger');
 
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, {
@@ -63,6 +64,7 @@ exports.login = async (req, res, next) => {
       }
     });
   } catch (error) {
+    logger.error('AuthController.login', 'Login failed', error);
     next(error);
   }
 };
@@ -126,6 +128,7 @@ exports.register = async (req, res, next) => {
       }
     });
   } catch (error) {
+    logger.error('AuthController.register', 'Registration failed', error);
     next(error);
   }
 };
@@ -151,6 +154,7 @@ exports.getMe = async (req, res, next) => {
       }
     });
   } catch (error) {
+    logger.error('AuthController.getMe', 'Failed to fetch profile', error);
     next(error);
   }
 };
@@ -188,6 +192,7 @@ exports.updatePassword = async (req, res, next) => {
       message: 'Password updated successfully'
     });
   } catch (error) {
+    logger.error('AuthController.updatePassword', 'Password update failed', error);
     next(error);
   }
 };

@@ -1,4 +1,5 @@
 const imagekit = require('../services/imageKit');
+const logger = require('../utils/logger');
 
 // @desc    Upload an image to ImageKit via backend
 // @route   POST /api/upload
@@ -33,6 +34,7 @@ exports.uploadImage = async (req, res, next) => {
     });
 
   } catch (error) {
+    logger.error('UploadController.uploadImage', 'Image upload failed', error);
     next(error);
   }
 };

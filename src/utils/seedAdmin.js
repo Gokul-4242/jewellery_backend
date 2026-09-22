@@ -1,5 +1,6 @@
 const User = require('../models/User');
 const bcrypt = require('bcryptjs');
+const logger = require('./logger');
 
 const seedAdmin = async () => {
   try {
@@ -20,9 +21,9 @@ const seedAdmin = async () => {
         admin.password = hashedPassword;
         admin.role = 'admin';
         await admin.save();
-        console.log(`Admin user password updated to 'admin123' for ${admin.email}`);
+        logger.info('SeedAdmin', `Admin user password updated to 'admin123' for ${admin.email}`);
       } else {
-        console.log(`Admin user verified: ${admin.email}`);
+        logger.info('SeedAdmin', `Admin user verified: ${admin.email}`);
       }
       return;
     }
@@ -35,9 +36,9 @@ const seedAdmin = async () => {
       role: 'admin'
     });
 
-    console.log('Default admin user created successfully. Login: admin@vgh.com (or username "admin") | Pass: admin123');
+    logger.info('SeedAdmin', 'Default admin user created successfully. Login: admin@vgh.com | Pass: admin123');
   } catch (error) {
-    console.error('Error seeding admin user:', error.message);
+    logger.error('SeedAdmin', 'Error seeding admin user', error);
   }
 };
 

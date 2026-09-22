@@ -2,6 +2,7 @@ const Cart = require('../models/Cart');
 const Product = require('../models/Product');
 const Rate = require('../models/Rate');
 const { calculateProductPrice } = require('../utils/priceHelper');
+const logger = require('../utils/logger');
 
 // Helper to resolve cart query from either authenticated user or guest ID
 const getCartQuery = (req) => {
@@ -99,6 +100,7 @@ exports.getCart = async (req, res, next) => {
       data: formatted
     });
   } catch (error) {
+    logger.error('CartController.getCart', 'Failed to fetch cart', error);
     next(error);
   }
 };
@@ -155,6 +157,7 @@ exports.addToCart = async (req, res, next) => {
       data: formatted
     });
   } catch (error) {
+    logger.error('CartController.addToCart', 'Failed to add to cart', error);
     next(error);
   }
 };
@@ -206,6 +209,7 @@ exports.updateCart = async (req, res, next) => {
       data: formatted
     });
   } catch (error) {
+    logger.error('CartController.updateCart', 'Failed to update cart', error);
     next(error);
   }
 };
@@ -242,6 +246,7 @@ exports.removeFromCart = async (req, res, next) => {
       data: formatted
     });
   } catch (error) {
+    logger.error('CartController.removeFromCart', 'Failed to remove from cart', error);
     next(error);
   }
 };
@@ -272,6 +277,7 @@ exports.clearCart = async (req, res, next) => {
       data: { items: [], itemCount: 0, subtotal: 0 }
     });
   } catch (error) {
+    logger.error('CartController.clearCart', 'Failed to clear cart', error);
     next(error);
   }
 };
@@ -319,6 +325,7 @@ exports.mergeCart = async (req, res, next) => {
       data: formatted
     });
   } catch (error) {
+    logger.error('CartController.mergeCart', 'Failed to merge cart', error);
     next(error);
   }
 };

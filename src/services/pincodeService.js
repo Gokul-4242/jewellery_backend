@@ -2,6 +2,7 @@
  * Service for Indian PIN code validation, city/district auto-complete,
  * and delivery serviceability verification.
  */
+const logger = require('../utils/logger');
 
 // In-memory cache for fast lookups (24-hour TTL)
 const cache = new Map();
@@ -133,6 +134,7 @@ const lookupPincode = async (pincode) => {
       }
     }
   } catch (err) {
+    logger.warn('PincodeService.lookupPincode', 'External API failed, falling back to offline', { message: err.message });
     // If external API times out or fails, gracefully continue to offline fallback
   }
 
@@ -295,6 +297,7 @@ const lookupCity = async (cityName) => {
       }
     }
   } catch (err) {
+    logger.warn('PincodeService.lookupCity', 'External API failed, falling back to offline', { message: err.message });
     // fallback
   }
 

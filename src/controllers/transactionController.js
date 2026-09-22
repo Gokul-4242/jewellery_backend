@@ -4,6 +4,7 @@ const Inventory = require('../models/Inventory');
 const Rate = require('../models/Rate');
 const AuditLog = require('../models/AuditLog');
 const crypto = require('crypto');
+const logger = require('../utils/logger');
 
 const calculatePrice = (product, reqItem, rateDoc) => {
   let rate;
@@ -126,6 +127,7 @@ exports.createTransaction = async (req, res, next) => {
 
     res.status(201).json({ success: true, data: transaction });
   } catch (error) {
+    logger.error('TransactionController.createTransaction', 'Transaction creation failed', error);
     next(error);
   }
 };
@@ -138,6 +140,7 @@ exports.getTransactions = async (req, res, next) => {
     const transactions = await Transaction.find().sort({ createdAt: -1 });
     res.status(200).json({ success: true, data: transactions });
   } catch (error) {
+    logger.error('TransactionController.getTransactions', 'Failed to fetch transactions', error);
     next(error);
   }
 };
@@ -158,6 +161,7 @@ exports.updateTransaction = async (req, res, next) => {
 
     res.status(200).json({ success: true, data: transaction });
   } catch (error) {
+    logger.error('TransactionController.updateTransaction', 'Transaction update failed', error);
     next(error);
   }
 };
