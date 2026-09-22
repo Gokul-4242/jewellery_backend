@@ -19,6 +19,9 @@ const customerRoutes = require('./routes/customerRoutes');
 const enquiryRoutes = require('./routes/enquiryRoutes');
 const pincodeRoutes = require('./routes/pincodeRoutes');
 
+// Import Swagger setup
+const setupSwagger = require('./swagger/swaggerSetup');
+
 
 // Security and CORS middlewares
 app.use(helmet());
@@ -51,6 +54,8 @@ app.use('/api/customers', customerRoutes);
 app.use('/api/enquiry', enquiryRoutes);
 app.use('/api/pincode', pincodeRoutes);
 
+// Mount Swagger UI (after all routes so the registry is fully populated)
+setupSwagger(app);
 
 
 // Global Error Handler
@@ -63,3 +68,4 @@ app.use((err, req, res, next) => {
 });
 
 module.exports = app;
+
