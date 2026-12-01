@@ -1,12 +1,14 @@
 const express = require('express');
 const router = express.Router();
-const { login, register, updatePassword, getMe } = require('../controllers/authController');
+const { login, register, updatePassword, getMe, forgotPassword, resetPassword } = require('../controllers/authController');
 const { protect } = require('../middlewares/authMiddleware');
 const registry = require('../swagger/swaggerRegistry');
 
 router.post('/login', login);
 router.post('/register', register);
 router.post('/signup', register); // Alias for signup
+router.post('/forgotpassword', forgotPassword);
+router.put('/resetpassword/:token', resetPassword);
 router.get('/me', protect, getMe);
 router.put('/updatepassword', protect, updatePassword);
 
@@ -64,7 +66,26 @@ registry.registerPath({
   method: 'put', path: '/api/auth/updatepassword', tag: 'Auth',
   summary: 'Update password', security: true,
   requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', required: ['currentPassword', 'newPassword'], properties: { currentPassword: { type: 'string' }, newPassword: { type: 'string' } } } } } },
-  responses: { 200: { description: 'Password updated' }, 401: { description: 'Not authorized' } }
+  responses: {
+    200: { description: 'Password updated & new JWT returned', content: { 'application/json': { schema: { type: 'object', properties: { success: { type: 'boolean', example: true }, message: { type: 'string', example: 'Password updated successfully' }, token: { type: 'string', example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6...' } } } } } },
+    400: { description: 'Validation error or weak password' },
+    401: { description: 'Not authorized or incorrect current password' }
+  }
+});
+
+registry.registerPath({
+  method: 'post', path: '/api/auth/forgotpassword', tag: 'Auth',
+  summary: 'Request a password reset email',
+  requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', required: ['email'], properties: { email: { type: 'string', format: 'email' } } } } } },
+  responses: { 200: { description: 'Reset link sent if account exists' }, 500: { description: 'Email delivery failed' } }
+});
+
+registry.registerPath({
+  method: 'put', path: '/api/auth/resetpassword/{token}', tag: 'Auth',
+  summary: 'Reset password using email token',
+  parameters: [{ name: 'token', in: 'path', required: true, schema: { type: 'string' } }],
+  requestBody: { required: true, content: { 'application/json': { schema: { type: 'object', required: ['password'], properties: { password: { type: 'string' } } } } } },
+  responses: { 200: { description: 'Password reset successfully' }, 400: { description: 'Invalid/expired token or weak password' } }
 });
 
 module.exports = router;

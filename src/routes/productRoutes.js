@@ -21,7 +21,8 @@ router.route('/:id')
   .delete(protect, authorize('admin'), deleteProduct);
 
 router.route('/:id/stock')
-  .put(protect, authorize('admin'), updateStock);
+  .put(protect, authorize('admin'), updateStock)
+  .patch(protect, authorize('admin'), updateStock);
 
 // ── Swagger Registration ────────────────────────────────────────────────────
 registry.registerSchema('Product', {

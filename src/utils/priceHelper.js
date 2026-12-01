@@ -2,6 +2,28 @@
  * Utility functions for calculating jewellery prices based on live market rates.
  */
 
+const DEFAULT_RATES = {
+  gold24k: 6850,
+  gold22k: 6650,
+  silver: 92
+};
+
+/**
+ * Resolves the metal rate safely from a product material string and a Rate document,
+ * falling back to safe defaults if Rate fields are missing or empty.
+ */
+const resolveMetalRate = (material = '', rateDoc = {}) => {
+  const mat = (material || '').toString().toLowerCase().trim();
+  const gold24k = Number(rateDoc?.gold24k) || DEFAULT_RATES.gold24k;
+  const gold22k = Number(rateDoc?.gold22k) || DEFAULT_RATES.gold22k;
+  const silver = Number(rateDoc?.silver) || DEFAULT_RATES.silver;
+
+  if (mat.includes('24k')) return gold24k;
+  if (mat.includes('gold') || mat.includes('22k') || mat.includes('18k')) return gold22k;
+  if (mat.includes('silver') || mat.includes('925')) return silver;
+  return gold22k;
+};
+
 const getMaterialRate = (material, rates) => {
   if (!material || !rates) return 0;
   const m = material.toString().toLowerCase().trim();
@@ -51,6 +73,7 @@ const calculateProductPrice = (product, rates, customWeight = null) => {
 };
 
 module.exports = {
+  resolveMetalRate,
   getMaterialRate,
   calculateProductPrice
 };

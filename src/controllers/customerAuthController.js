@@ -3,9 +3,9 @@ const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const logger = require('../utils/logger');
 
-const generateToken = (id) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET, {
-    expiresIn: process.env.JWT_EXPIRE || '30d'
+const generateToken = (user) => {
+  return jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, {
+    expiresIn: process.env.JWT_EXPIRE || '7d'
   });
 };
 
@@ -51,7 +51,7 @@ exports.signup = async (req, res, next) => {
 
     res.status(201).json({
       success: true,
-      token: generateToken(user._id),
+      token: generateToken(user),
       user: {
         id: user._id,
         name: user.name,
@@ -92,7 +92,7 @@ exports.login = async (req, res, next) => {
     }
 
     // Find user by email, prefix before @, phone, or name
-    const user = await User.findOne({ $or: searchConditions });
+    const user = await User.findOne({ $or: searchConditions }).select('+password');
 
     if (!user || !user.password) {
       return res.status(401).json({ success: false, message: 'Invalid credentials' });
@@ -107,7 +107,7 @@ exports.login = async (req, res, next) => {
 
     res.status(200).json({
       success: true,
-      token: generateToken(user._id),
+      token: generateToken(user),
       user: {
         id: user._id,
         name: user.name,

@@ -12,9 +12,13 @@ const seedAdmin = async () => {
         { email: 'admin@vgh.com' },
         { role: 'admin' }
       ]
-    });
+    }).select('+password');
 
     if (admin) {
+      if (admin.passwordChangedAt) {
+        logger.info('SeedAdmin', `Admin user verified (custom password set): ${admin.email}`);
+        return;
+      }
       // Ensure admin password is valid and known (admin123)
       const isMatch = admin.password ? await bcrypt.compare('admin123', admin.password) : false;
       if (!isMatch) {

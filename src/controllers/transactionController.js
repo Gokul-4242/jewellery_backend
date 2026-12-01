@@ -5,18 +5,17 @@ const Rate = require('../models/Rate');
 const AuditLog = require('../models/AuditLog');
 const crypto = require('crypto');
 const logger = require('../utils/logger');
+const { resolveMetalRate } = require('../utils/priceHelper');
 
 const calculatePrice = (product, reqItem, rateDoc) => {
-  let rate;
-  if (product.material === 'gold24k') rate = rateDoc.gold24k;
-  else if (product.material === 'gold22k') rate = rateDoc.gold22k;
-  else if (product.material === 'silver') rate = rateDoc.silver;
+  const rate = resolveMetalRate(product.material, rateDoc);
+  const appliedWeight = Number(reqItem.weight ?? product.weight) || 0;
+  const wastagePercent = Number(product.wastagePercent) || 0;
+  const makingCharge = Number(product.makingCharge) || 0;
+  const stoneCost = Number(product.stoneCost) || 0;
+  const wastedWeight = appliedWeight + (appliedWeight * (wastagePercent / 100));
+  const finalPrice = Math.round((wastedWeight * rate) + makingCharge + stoneCost);
 
-  // Assuming item.weight is provided or default to product.weight
-  const appliedWeight = reqItem.weight || product.weight;
-  const wastedWeight = appliedWeight + (appliedWeight * (product.wastagePercent / 100));
-  const finalPrice = Math.round((wastedWeight * rate) + product.makingCharge + product.stoneCost);
-  
   return { rateAtTime: rate, finalPrice };
 };
 

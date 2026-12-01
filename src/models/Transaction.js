@@ -2,15 +2,19 @@ const mongoose = require('mongoose');
 
 const transactionSchema = new mongoose.Schema({
   invoiceNo: { type: String, required: true, unique: true },
+  customerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   customerName: { type: String, required: true },
   items: [
     {
       productId: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' },
       name: { type: String }, // Store name at time of order
+      code: { type: String },
+      purity: { type: String },
       weight: { type: Number, required: true },
+      quantity: { type: Number, default: 1 },
       rateAtTime: { type: Number, required: true },
-      makingCharge: { type: Number, required: true },
-      wastagePercent: { type: Number, required: true },
+      makingCharge: { type: Number, default: 0 },
+      wastagePercent: { type: Number, default: 0 },
       finalPrice: { type: Number, required: true }
     }
   ],

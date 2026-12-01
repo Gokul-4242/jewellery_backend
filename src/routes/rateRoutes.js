@@ -1,11 +1,12 @@
 const express = require('express');
 const router = express.Router();
 const { getCurrentRates, updateRates } = require('../controllers/rateController');
+const { protect, authorize } = require('../middlewares/authMiddleware');
 const registry = require('../swagger/swaggerRegistry');
 
 router.route('/')
   .get(getCurrentRates)
-  .post(updateRates);
+  .post(protect, authorize('admin'), updateRates);
 
 // ── Swagger Registration ────────────────────────────────────────────────────
 registry.registerSchema('Rate', {
@@ -27,9 +28,9 @@ registry.registerPath({
 
 registry.registerPath({
   method: 'post', path: '/api/rates', tag: 'Rates',
-  summary: 'Update rates',
+  summary: 'Update rates (Admin)', security: true,
   requestBody: { required: true, content: { 'application/json': { schema: { $ref: '#/components/schemas/Rate' } } } },
-  responses: { 200: { description: 'Rates updated' }, 400: { description: 'Validation error' } }
+  responses: { 200: { description: 'Rates updated' }, 400: { description: 'Validation error' }, 401: { description: 'Not authorized' }, 403: { description: 'Forbidden' } }
 });
 
 module.exports = router;
